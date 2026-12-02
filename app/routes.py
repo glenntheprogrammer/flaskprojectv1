@@ -65,7 +65,7 @@ def validate_user_form(require_password=False):
         errors.append("Password is required for a new user.")
     if data["password"]:
         password_length = len(data["password"].encode("utf-8"))
-        if password_length < 8:
+        if password_length < 4:
             errors.append("Password must be at least 8 bytes long.")
         elif password_length > 72:
             errors.append("Password must be no more than 72 bytes long.")
@@ -166,44 +166,29 @@ def users():
 @login_required
 @admin_required
 def create_user():
-    data, errors = validate_user_form(require_password=True)
-    if errors:
+    def render_error(errors, status):
         return render_users_page(
             form_mode="create",
             form_data=data,
             form_errors=errors,
             form_action=url_for("main.create_user"),
-            response_status=400,
+            response_status=status,
         )
+
+    data, errors = validate_user_form(require_password=True)
+    if errors:
+        return render_error(errors, 400)
 
     try:
         models.create_user(data)
     except pymysql.err.IntegrityError as error:
         if is_duplicate_email_error(error):
-            return render_users_page(
-                form_mode="create",
-                form_data=data,
-                form_errors=["A user with that email address already exists."],
-                form_action=url_for("main.create_user"),
-                response_status=409,
-            )
+            return render_error(["A user with that email address already exists."], 409)
         current_app.logger.exception("Database operation failed while creating a user")
-        return render_users_page(
-            form_mode="create",
-            form_data=data,
-            form_errors=["The user could not be saved. Please try again."],
-            form_action=url_for("main.create_user"),
-            response_status=503,
-        )
+        return render_error(["The user could not be saved. Please try again."], 503)
     except pymysql.MySQLError:
         current_app.logger.exception("Database operation failed while creating a user")
-        return render_users_page(
-            form_mode="create",
-            form_data=data,
-            form_errors=["The user could not be saved. Please try again."],
-            form_action=url_for("main.create_user"),
-            response_status=503,
-        )
+        return render_error(["The user could not be saved. Please try again."], 503)
 
     flash("User created successfully.", "success")
     return redirect(url_for("main.users"))
@@ -217,44 +202,29 @@ def update_user(user_id):
     if existing_user is None:
         abort(404)
 
-    data, errors = validate_user_form()
-    if errors:
+    def render_error(errors, status):
         return render_users_page(
             form_mode="edit",
             form_data=data,
             form_errors=errors,
             form_action=url_for("main.update_user", user_id=user_id),
-            response_status=400,
+            response_status=status,
         )
+
+    data, errors = validate_user_form()
+    if errors:
+        return render_error(errors, 400)
 
     try:
         models.update_user(user_id, data)
     except pymysql.err.IntegrityError as error:
         if is_duplicate_email_error(error):
-            return render_users_page(
-                form_mode="edit",
-                form_data=data,
-                form_errors=["A user with that email address already exists."],
-                form_action=url_for("main.update_user", user_id=user_id),
-                response_status=409,
-            )
+            return render_error(["A user with that email address already exists."], 409)
         current_app.logger.exception("Database operation failed while updating user %s", user_id)
-        return render_users_page(
-            form_mode="edit",
-            form_data=data,
-            form_errors=["The user could not be updated. Please try again."],
-            form_action=url_for("main.update_user", user_id=user_id),
-            response_status=503,
-        )
+        return render_error(["The user could not be updated. Please try again."], 503)
     except pymysql.MySQLError:
         current_app.logger.exception("Database operation failed while updating user %s", user_id)
-        return render_users_page(
-            form_mode="edit",
-            form_data=data,
-            form_errors=["The user could not be updated. Please try again."],
-            form_action=url_for("main.update_user", user_id=user_id),
-            response_status=503,
-        )
+        return render_error(["The user could not be updated. Please try again."], 503)
 
     flash("User updated successfully.", "success")
     return redirect(url_for("main.users"))
@@ -269,7 +239,7 @@ def delete_user(user_id):
         return redirect(url_for("main.users"))
 
     try:
-        deleted = models.soft_delete_user(user_id)
+        deleted = models.delete_user(user_id)
     except pymysql.MySQLError:
         current_app.logger.exception("Database operation failed while deleting user %s", user_id)
         return render_users_page(

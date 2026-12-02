@@ -128,15 +128,15 @@ def update_user(user_id, data):
         connection.close()
 
 
-def soft_delete_user(user_id):
-    connection = get_db_connection()
+def delete_user(user_id):
+    connection = None
     try:
+        connection = get_db_connection()
         with connection.cursor() as cursor:
             cursor.execute(
                 """
-                UPDATE users
-                SET deleted_at = CURRENT_TIMESTAMP()
-                WHERE id = %s AND deleted_at IS NULL
+                DELETE FROM users
+                WHERE id = %s
                 """,
                 (user_id,),
             )
@@ -144,10 +144,12 @@ def soft_delete_user(user_id):
         connection.commit()
         return deleted
     except pymysql.MySQLError:
-        connection.rollback()
+        if connection is not None:
+            connection.rollback()
         raise
     finally:
-        connection.close()
+        if connection is not None:
+            connection.close()
 
 
 def authenticate_user(email, password):

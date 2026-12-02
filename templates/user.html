@@ -171,28 +171,49 @@
 
 <div class="modal fade" id="deleteUserModal" tabindex="-1" role="dialog"
      aria-labelledby="deleteUserModalTitle" aria-hidden="true">
-  <div class="modal-dialog" role="document">
-    <div class="modal-content">
+  <div class="modal-dialog modal-dialog-centered" role="document" style="max-width: 420px;">
+    <div class="modal-content border-0 shadow-lg" style="border-radius: 16px; overflow: hidden;">
       <form id="deleteUserForm" method="post">
-        <div class="modal-header">
-          <h5 class="modal-title" id="deleteUserModalTitle">Delete user</h5>
-          <button type="button" class="close" data-dismiss="modal" aria-label="Close">
+        <input type="hidden" name="csrf_token" value="{{ csrf_token() }}">
+
+        <!-- Top Close Button -->
+        <div class="d-flex justify-content-end pt-3 pr-3">
+          <button type="button" class="close text-muted" data-dismiss="modal" aria-label="Close" style="opacity: 0.7;">
             <span aria-hidden="true">&times;</span>
           </button>
         </div>
-        <div class="modal-body">
-          <input type="hidden" name="csrf_token" value="{{ csrf_token() }}">
-          <p>Delete <strong id="deleteUserName"></strong>?</p>
-          <p class="mb-0 text-muted">The account will be soft-deleted and can no longer sign in.</p>
+
+        <!-- Centered Icon & Copy -->
+        <div class="modal-body px-4 pt-0 pb-4 text-center">
+          <div class="mx-auto mb-3 d-flex align-items-center justify-content-center"
+               style="width: 52px; height: 52px; border-radius: 50%; background-color: #fee2e2; color: #dc2626;">
+            <i class="fas fa-trash-alt" style="font-size: 1.25rem;" aria-hidden="true"></i>
+          </div>
+
+          <h5 class="font-weight-bold text-dark mb-2" id="deleteUserModalTitle">Delete user?</h5>
+          <p class="text-secondary mb-0" style="font-size: 0.95rem; line-height: 1.5;">
+            Are you sure you want to delete <strong class="text-dark" id="deleteUserName"></strong> ?.
+            <br>
+            This permanently removes the account and revokes sign-in access.
+          </p>
         </div>
-        <div class="modal-footer">
-          <button class="btn btn-default" type="button" data-dismiss="modal">Cancel</button>
-          <button class="btn btn-danger" type="submit">Delete user</button>
+
+        <!-- Action Buttons -->
+        <div class="modal-footer border-0 bg-light px-4 py-3 d-flex justify-content-between">
+          <button type="button" class="btn border font-weight-medium flex-fill mr-2 py-2"
+                  data-dismiss="modal" style="border-radius: 10px; background: #fff;">
+            Cancel
+          </button>
+          <button type="submit" class="btn btn-danger font-weight-medium flex-fill ml-2 py-2"
+                  style="border-radius: 10px;">
+            Delete user
+          </button>
         </div>
       </form>
     </div>
   </div>
 </div>
+
 {% endblock %}
 
 {% block scripts %}

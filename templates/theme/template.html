@@ -5,7 +5,10 @@
   <meta name="csrf-token" content="{{ csrf_token() }}">
   <meta charset="utf-8">
   <meta name="viewport" content="width=device-width, initial-scale=1">
-  <title>{% block title %}ProjectV4{% endblock %}</title>
+  <title>ProjectV4</title>
+  <link rel="icon"
+        type="image/svg+xml"
+        href="{{ url_for('static', filename='images/flask-logo.svg') }}">
   <link rel="stylesheet" href="{{ url_for('static', filename='adminlte/plugins/fontawesome-free/css/all.min.css') }}">
   <link rel="stylesheet" href="{{ url_for('static', filename='adminlte/plugins/tempusdominus-bootstrap-4/css/tempusdominus-bootstrap-4.min.css') }}">
   <link rel="stylesheet" href="{{ url_for('static', filename='adminlte/plugins/icheck-bootstrap/icheck-bootstrap.min.css') }}">
@@ -33,7 +36,7 @@
   </main>
 
  <footer class="main-footer no-print">
-    <strong>Copyright &copy; 2025 <a href="#">Glenn IT Solutions</a> </strong>
+    <strong>Copyright &copy; 2026 <a href="#">Azuelo Technologies</a> </strong>
     All rights reserved.
     <div class="float-right d-none d-sm-inline-block">
       <span class="text-success font-weight-bold">
