@@ -1,0 +1,280 @@
+{% extends 'theme/template.html' %}
+
+{% block title %}User accounts - ProjectV4{% endblock %}
+
+{% block content %}
+<section class="content-header">
+  <div class="container-fluid">
+    <span class="page-pretitle">Workspace</span>
+    <h1>User Accounts</h1>
+  </div>
+</section>
+
+<section class="content">
+  <div class="container-fluid">
+    {% if database_error %}
+      <div class="alert alert-danger" role="alert">{{ database_error }}</div>
+    {% endif %}
+
+    <div class="card">
+      <div class="card-header d-flex align-items-center">
+        <p class="mb-0">List of user(s)</p>
+        <div class="card-tools ml-auto">
+          <button class="btn btn-primary text-nowrap mr-4" id="addUserButton" type="button"
+                  data-toggle="modal" data-target="#userModal">
+            <i class="fas fa-plus-circle mr-1"></i> Add New
+          </button>
+        </div>
+      </div>
+
+      <div class="card-body">
+        <div class="table-responsive">
+          <table id="usersTable" class="table table-bordered table-striped">
+            <thead>
+              <tr>
+                <th scope="col">#</th>
+                <th scope="col">Name</th>
+                <th scope="col">Email</th>
+                <th scope="col">Phone</th>
+                <th scope="col">Role</th>
+                <th scope="col">Status</th>
+                <th scope="col">Created</th>
+                <th scope="col">Actions</th>
+              </tr>
+            </thead>
+            <tbody>
+              {% for user in users %}
+                <tr>
+                  <td>{{ user.id }}</td>
+                  <td>{{ user.name or '—' }}</td>
+                  <td>{{ user.email }}</td>
+                  <td>{{ user.phone or '—' }}</td>
+                  <td>{{ user.role or 'User' }}</td>
+                  <td>
+                    {% if user.deleted_at %}
+                      <span class="badge badge-danger">Deleted</span>
+                    {% else %}
+                      <span class="badge badge-{{ 'success' if user.status|lower == 'active' else 'secondary' }}">
+                        {{ user.status or 'Unknown' }}
+                      </span>
+                    {% endif %}
+                  </td>
+                  <td>{{ user.created_at.strftime('%Y-%m-%d %H:%M') if user.created_at else '—' }}</td>
+                  <td class="text-nowrap">
+                    {% if not user.deleted_at %}
+                      <button class="btn btn-sm btn-warning edit-user-button" type="button"
+                              data-update-url="{{ url_for('main.update_user', user_id=user.id) }}"
+                              data-name="{{ user.name or '' }}"
+                              data-email="{{ user.email }}"
+                              data-phone="{{ user.phone or '' }}"
+                              data-role="{{ user.role or 'User' }}"
+                              data-status="{{ user.status or 'Active' }}">
+                        <i class="fas fa-edit"></i>
+                      </button>
+                      <button class="btn btn-sm btn-danger delete-user-button" type="button"
+                              data-delete-url="{{ url_for('main.delete_user', user_id=user.id) }}"
+                              data-name="{{ user.name or user.email }}">
+                        <i class="fas fa-trash"></i>
+                      </button>
+                    {% else %}
+                      <span class="text-muted">No actions available</span>
+                    {% endif %}
+                  </td>
+                </tr>
+              {% endfor %}
+            </tbody>
+          </table>
+        </div>
+      </div>
+    </div>
+  </div>
+</section>
+
+<div class="modal fade" id="userModal" tabindex="-1" role="dialog" aria-labelledby="userModalTitle" aria-hidden="true">
+  <div class="modal-dialog" role="document">
+    <div class="modal-content">
+      <form id="userForm" method="post" action="{{ form_action }}"
+            data-create-url="{{ url_for('main.create_user') }}">
+        <div class="modal-header">
+          <h5 class="modal-title" id="userModalTitle">Create user</h5>
+          <button type="button" class="close" data-dismiss="modal" aria-label="Close">
+            <span aria-hidden="true">&times;</span>
+          </button>
+        </div>
+        <div class="modal-body">
+          <input type="hidden" name="csrf_token" value="{{ csrf_token() }}">
+
+          {% if form_errors %}
+            <div class="alert alert-danger" role="alert">
+              <ul class="mb-0">
+                {% for error in form_errors %}
+                  <li>{{ error }}</li>
+                {% endfor %}
+              </ul>
+            </div>
+          {% endif %}
+
+          <div class="form-group">
+            <label for="userName">Name</label>
+            <input class="form-control" id="userName" name="name" type="text" maxlength="255"
+                   value="{{ form_data.get('name', '') }}" required>
+          </div>
+          <div class="form-group">
+            <label for="userEmail">Email</label>
+            <input class="form-control" id="userEmail" name="email" type="email" maxlength="255"
+                   value="{{ form_data.get('email', '') }}" required>
+          </div>
+          <div class="form-group">
+            <label for="userPhone">Phone</label>
+            <input class="form-control" id="userPhone" name="phone" type="tel" maxlength="20"
+                   value="{{ form_data.get('phone', '') }}">
+          </div>
+          <div class="form-row">
+            <div class="form-group col-md-6">
+              <label for="userRole">Role</label>
+              <select class="form-control" id="userRole" name="role" required>
+                {% for role in ['Admin', 'User'] %}
+                  <option value="{{ role }}" {% if form_data.get('role', 'User') == role %}selected{% endif %}>
+                    {{ role }}
+                  </option>
+                {% endfor %}
+              </select>
+            </div>
+            <div class="form-group col-md-6">
+              <label for="userStatus">Status</label>
+              <select class="form-control" id="userStatus" name="status" required>
+                {% for status in ['Active', 'Inactive'] %}
+                  <option value="{{ status }}" {% if form_data.get('status', 'Active') == status %}selected{% endif %}>
+                    {{ status }}
+                  </option>
+                {% endfor %}
+              </select>
+            </div>
+          </div>
+          <div class="form-group mb-0">
+            <label for="userPassword">Password</label>
+            <input class="form-control" id="userPassword" name="password" type="password"
+                   minlength="8" maxlength="72" autocomplete="new-password">
+            <small class="form-text text-muted" id="userPasswordHelp">
+              Required for a new user. Leave blank when editing to keep the current password.
+            </small>
+          </div>
+        </div>
+        <div class="modal-footer">
+          <button class="btn btn-default" type="button" data-dismiss="modal">Cancel</button>
+          <button class="btn btn-primary" type="submit">Save user</button>
+        </div>
+      </form>
+    </div>
+  </div>
+</div>
+
+<div class="modal fade" id="deleteUserModal" tabindex="-1" role="dialog"
+     aria-labelledby="deleteUserModalTitle" aria-hidden="true">
+  <div class="modal-dialog" role="document">
+    <div class="modal-content">
+      <form id="deleteUserForm" method="post">
+        <div class="modal-header">
+          <h5 class="modal-title" id="deleteUserModalTitle">Delete user</h5>
+          <button type="button" class="close" data-dismiss="modal" aria-label="Close">
+            <span aria-hidden="true">&times;</span>
+          </button>
+        </div>
+        <div class="modal-body">
+          <input type="hidden" name="csrf_token" value="{{ csrf_token() }}">
+          <p>Delete <strong id="deleteUserName"></strong>?</p>
+          <p class="mb-0 text-muted">The account will be soft-deleted and can no longer sign in.</p>
+        </div>
+        <div class="modal-footer">
+          <button class="btn btn-default" type="button" data-dismiss="modal">Cancel</button>
+          <button class="btn btn-danger" type="submit">Delete user</button>
+        </div>
+      </form>
+    </div>
+  </div>
+</div>
+{% endblock %}
+
+{% block scripts %}
+<script>
+  $(function () {
+    {% with messages = get_flashed_messages(with_categories=true) %}
+      {% if messages %}
+        toastr.options = {
+          closeButton: true,
+          progressBar: true,
+          positionClass: 'toast-top-right',
+          timeOut: 4000
+        };
+        {% for category, message in messages %}
+          {% if category == 'success' %}
+            toastr.success({{ message|tojson }});
+          {% elif category in ['danger', 'error'] %}
+            toastr.error({{ message|tojson }});
+          {% elif category == 'warning' %}
+            toastr.warning({{ message|tojson }});
+          {% else %}
+            toastr.info({{ message|tojson }});
+          {% endif %}
+        {% endfor %}
+      {% endif %}
+    {% endwith %}
+
+    $('#usersTable').DataTable({
+        responsive: true,
+        autoWidth: false,
+        order: [[0, 'desc']],
+        pageLength: 10,
+        dom: 'ftip',
+        language: {
+          emptyTable: 'No user accounts have been configured yet.'
+        }
+      });
+
+    const userForm = $('#userForm');
+    const userModal = $('#userModal');
+    const password = $('#userPassword');
+    const passwordHelp = $('#userPasswordHelp');
+
+    $('#addUserButton').on('click', function () {
+      userForm[0].reset();
+      userForm.attr('action', userForm.data('create-url'));
+      $('#userModalTitle').text('Create user');
+      password.prop('required', true);
+      passwordHelp.text('Required for a new user.');
+    });
+
+    $('#usersTable').on('click', '.edit-user-button', function () {
+      const button = $(this);
+      userForm[0].reset();
+      userForm.attr('action', button.data('update-url'));
+      $('#userModalTitle').text('Update user');
+      $('#userName').val(button.data('name'));
+      $('#userEmail').val(button.data('email'));
+      $('#userPhone').val(button.data('phone'));
+      $('#userRole').val(button.data('role'));
+      $('#userStatus').val(button.data('status'));
+      password.prop('required', false).val('');
+      passwordHelp.text('Leave blank to keep the current password.');
+      userModal.modal('show');
+    });
+
+    $('#usersTable').on('click', '.delete-user-button', function () {
+      const button = $(this);
+      $('#deleteUserForm').attr('action', button.data('delete-url'));
+      $('#deleteUserName').text(button.data('name'));
+      $('#deleteUserModal').modal('show');
+    });
+
+    {% if form_mode %}
+      userForm.attr('action', {{ form_action|tojson }});
+      $('#userModalTitle').text({{ ('Update user' if form_mode == 'edit' else 'Create user')|tojson }});
+      password.prop('required', {{ (form_mode == 'create')|tojson }});
+      {% if form_mode == 'edit' %}
+        passwordHelp.text('Leave blank to keep the current password.');
+      {% endif %}
+      userModal.modal('show');
+    {% endif %}
+  });
+</script>
+{% endblock %}

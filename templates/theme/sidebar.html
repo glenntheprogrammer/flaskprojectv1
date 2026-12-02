@@ -1,0 +1,47 @@
+<aside class="main-sidebar sidebar-light sidebar-light-primary elevation-5" id="mainSidebar">
+  <a href="{{ url_for('main.dashboard') }}" class="brand-link" id="brandLink">
+    <span class="brand-logo">
+      <span class="brand-logo-mark" aria-hidden="true">P4</span>
+    </span>
+    <span class="brand-text">
+      <span class="brand-name">ProjectV4</span>
+      <span class="brand-caption">Management portal</span>
+    </span>
+  </a>
+  <div class="sidebar-menu">
+    <nav aria-label="Main navigation">
+      <ul class="nav nav-pills nav-sidebar flex-column" data-widget="treeview" role="menu" data-accordion="false">
+        <li class="nav-header sidebar-section-label">Workspace</li>
+        <li class="nav-item">
+          <a href="{{ url_for('main.dashboard') }}" class="nav-link {% if active_page == 'dashboard' %}active{% endif %}">
+            <i class="nav-icon fas fa-th-large"></i>
+            <p>Dashboard</p>
+          </a>
+        </li>
+        <li class="nav-item">
+          <a href="{{ url_for('main.activity_log') }}" class="nav-link {% if active_page == 'log' %}active{% endif %}">
+            <i class="nav-icon fas fa-history"></i>
+            <p>Activity logs</p>
+          </a>
+        </li>
+        <li class="nav-item">
+          <a href="{{ url_for('main.users') }}" class="nav-link {% if active_page == 'users' %}active{% endif %}">
+            <i class="nav-icon fas fa-user-lock"></i>
+            <p>User accounts</p>
+          </a>
+        </li>
+      </ul>
+    </nav>
+  </div>
+  {% set sidebar_email = session.get('email', 'Account') %}
+  <div class="sidebar-footer">
+    <div class="sidebar-profile">
+      <span class="sidebar-profile-avatar">{{ sidebar_email[:1]|upper }}</span>
+      <span class="sidebar-profile-details">
+        <span class="sidebar-profile-label">Signed in as</span>
+        <span class="sidebar-profile-email" title="{{ sidebar_email }}">{{ sidebar_email }}</span>
+      </span>
+      <i class="sidebar-profile-icon fas fa-shield-alt" aria-hidden="true"></i>
+    </div>
+  </div>
+</aside>
