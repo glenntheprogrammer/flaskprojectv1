@@ -1,3 +1,4 @@
+import re
 import unittest
 from unittest.mock import MagicMock, patch
 
@@ -91,7 +92,17 @@ class LoginTestCase(unittest.TestCase):
                 "status": "Active",
                 "created_at": None,
                 "deleted_at": None,
-            }
+            },
+            {
+                "id": 8,
+                "name": "Another User",
+                "email": "another@example.com",
+                "phone": "",
+                "role": "User",
+                "status": "Active",
+                "created_at": None,
+                "deleted_at": None,
+            },
         ]
         with self.client.session_transaction() as user_session:
             user_session["user_id"] = 12
@@ -105,6 +116,11 @@ class LoginTestCase(unittest.TestCase):
         self.assertIn(b"example@example.com", response.data)
         self.assertIn(b".DataTable(", response.data)
         self.assertIn(b'images/flask-logo.svg', response.data)
+        row_numbers = re.findall(
+            r"<tr>\s*<td>(\d+)</td>\s*<td>([^<]*)</td>",
+            response.data.decode(),
+        )
+        self.assertEqual(row_numbers, [("1", "Example User"), ("2", "Another User")])
 
         logo_response = self.client.get("/static/images/flask-logo.svg")
         self.assertEqual(logo_response.status_code, 200)

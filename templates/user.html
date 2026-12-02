@@ -45,7 +45,7 @@
             <tbody>
               {% for user in users %}
                 <tr>
-                  <td>{{ user.id }}</td>
+                  <td>{{ loop.index }}</td>
                   <td>{{ user.name or '—' }}</td>
                   <td>{{ user.email }}</td>
                   <td>{{ user.phone or '—' }}</td>
@@ -244,9 +244,17 @@
     $('#usersTable').DataTable({
         responsive: true,
         autoWidth: false,
-        order: [[0, 'desc']],
+        columnDefs: [{ targets: 0, orderable: false }],
+        order: [],
         pageLength: 10,
         dom: 'ftip',
+        drawCallback: function () {
+          const table = this.api();
+          const firstRowNumber = table.page.info().start;
+          table.column(0, { page: 'current' }).nodes().each(function (cell, index) {
+            cell.textContent = firstRowNumber + index + 1;
+          });
+        },
         language: {
           emptyTable: 'No user accounts have been configured yet.'
         }

@@ -144,6 +144,12 @@ textarea:focus-visible {
   background: transparent !important;
 }
 
+#brandLink:hover,
+#brandLink:focus {
+  background-color: transparent !important;
+  color: #fff !important;
+}
+
 .brand-logo {
   display: grid;
   width: 44px;
